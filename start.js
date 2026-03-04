@@ -1,11 +1,28 @@
 const http = require('http');
 const express = require('express');
 const RED = require('node-red');
+const bodyParser = require('body-parser');
 
 const app = express();
 
-// 解析 JSON 格式请求体，改为仅对特定路由生效，避免影响 Node-RED 内部解析
-// app.use(express.json()); // 已移除全局中间件
+// 自定义 JSON 解析中间件：解析 JSON 并在必要时转换格式
+// 支持 AI 生成的 flows 数组格式，自动转换为 Node-RED API v2 期望的格式
+const customJsonParser = bodyParser.json({ limit: '5mb' });
+app.use((req, res, next) => {
+    // 只处理 /flows POST 请求
+    if (req.path === '/flows' && req.method === 'POST') {
+        customJsonParser(req, res, (err) => {
+            if (err) return next(err);
+            // 如果 req.body 是数组，转换为 Node-RED 期望的格式
+            if (Array.isArray(req.body)) {
+                req.body = { flows: req.body, credentials: {} };
+            }
+            next();
+        });
+    } else {
+        next();
+    }
+});
 
 // 新增：模拟 IoT 设备提交数据的接口
 app.post('/api/data', express.json(), async (req, res) => {
