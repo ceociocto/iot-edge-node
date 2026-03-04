@@ -1,0 +1,23 @@
+{
+  "name": "edge",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node start.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "postinstall": "patch-package"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "mqtt": "^5.15.0",
+    "node-red": "^4.1.6",
+    "node-red-dashboard": "^3.6.6",
+    "patch-package": "^8.0.1"
+  }
+}
