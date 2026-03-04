@@ -4,11 +4,11 @@ const RED = require('node-red');
 
 const app = express();
 
-// 解析 JSON 格式请求体
-app.use(express.json());
+// 解析 JSON 格式请求体，改为仅对特定路由生效，避免影响 Node-RED 内部解析
+// app.use(express.json()); // 已移除全局中间件
 
 // 新增：模拟 IoT 设备提交数据的接口
-app.post('/api/data', async (req, res) => {
+app.post('/api/data', express.json(), async (req, res) => {
     const data = req.body;
     console.log("Edge [边缘端] 收到设备数据:", data);
 
@@ -37,6 +37,7 @@ const settings = {
     httpAdminRoot: "/",
     httpNodeRoot: "/",
     userDir: __dirname + "/data",
+    flowFile: "flows.json",
     functionGlobalContext: {},
     editorTheme: {
         page: {
